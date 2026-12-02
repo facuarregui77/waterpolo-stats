@@ -311,6 +311,46 @@ main{max-width:1180px;margin:0 auto;padding:16px 14px 96px}
   padding:10px;text-align:center;font-weight:650;font-size:12.5px;
 }
 
+/* ---------- Video del partido ---------- */
+.fila-vid{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.fila-vid input{
+  flex:1;min-width:210px;padding:10px 12px;background:#fff;
+  border:1px solid var(--linea);border-radius:var(--radio-sm);font-size:13.5px;
+}
+.fila-vid input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px var(--azul-cl)}
+.vid-marco{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:var(--radio-sm);overflow:hidden}
+.vid-marco>div,.vid-marco iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.vid-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;margin-top:11px}
+.vnum{
+  background:var(--card);border:1px solid var(--linea);border-left:3px solid var(--azul);
+  border-radius:var(--radio-sm);padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  box-shadow:var(--sombra);transition:transform .08s,border-color .15s;
+}
+.vnum b{font-size:17px;font-weight:700;color:var(--azul);line-height:1}
+.vnum span{font-size:10px;color:var(--tinta-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vnum.rival{border-left-color:var(--rojo)}
+.vnum.rival b{color:var(--rojo)}
+.vnum.arq{border-left-color:var(--ambar)}
+.vnum.arq b{color:var(--ambar)}
+.vnum.fuera{opacity:.45}
+.vnum:active{transform:scale(.97)}
+.jugadas{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto}
+.jugadas li{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid var(--linea);font-size:12.5px}
+.jugadas li:last-child{border-bottom:none}
+.jugadas .min{
+  font-variant-numeric:tabular-nums;font-weight:700;font-size:11px;color:var(--azul);
+  background:var(--azul-cl);border-radius:5px;padding:3px 7px;flex:0 0 auto;letter-spacing:.02em;
+}
+.jugadas li.rival .min{color:var(--rojo);background:var(--rojo-cl)}
+.jugadas .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jugadas .ver{
+  font-size:11px;font-weight:600;color:var(--azul);padding:5px 10px;border-radius:6px;
+  border:1px solid var(--azul-bd);background:#fff;flex:0 0 auto;
+}
+.jugadas .ver:hover{background:var(--azul-cl)}
+.jugadas .quitar{color:var(--tinta-3);font-size:15px;padding:2px 7px;border-radius:6px}
+.jugadas .quitar:hover{background:var(--rojo-cl);color:var(--rojo)}
+
 /* ---------- Feed de acciones ---------- */
 .feed{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto}
 .feed li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--linea);font-size:12.5px}
@@ -639,6 +679,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.55}
 
 <nav id="nav">
   <button data-p="vivo" class="on"><span class="lg">En vivo</span><span class="sm">Vivo</span></button>
+  <button data-p="video"><span class="lg">Video</span><span class="sm">Video</span></button>
   <button data-p="planilla"><span class="lg">Planilla</span><span class="sm">Planilla</span></button>
   <button data-p="comparativo"><span class="lg">Comparativo</span><span class="sm">Compar.</span></button>
   <button data-p="historial"><span class="lg">Historial</span><span class="sm">Histor.</span></button>
@@ -670,6 +711,42 @@ textarea{resize:vertical;min-height:70px;line-height:1.55}
     <div class="card">
       <h2>Últimas acciones <span class="sub">Tocá ✕ para borrar</span></h2>
       <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section class="pane" data-p="video">
+    <div class="card no-print">
+      <h2>Video del partido <span class="sub" id="vid-sub"></span></h2>
+      <p class="hint">Pegá el link de YouTube del partido. Lo mirás acá y vas cargando las jugadas como siempre:
+        cada una queda guardada con el minuto exacto del video.</p>
+      <div class="fila-vid">
+        <input id="vid-link" placeholder="https://www.youtube.com/watch?v=..." inputmode="url">
+        <button class="btn pri" id="vid-cargar">Cargar</button>
+        <button class="btn plano" id="vid-quitar" style="display:none">Quitar</button>
+      </div>
+      <div id="vid-aviso" class="aviso" style="display:none;margin-top:11px"></div>
+    </div>
+
+    <div class="card no-print" id="vid-caja" style="display:none">
+      <div class="vid-marco"><div id="vid-player"></div></div>
+      <div class="sel-eq" style="margin-top:12px">
+        <button id="vid-local" class="on-local"><span id="vid-local-nom">Mi equipo</span></button>
+        <button id="vid-rival"><span id="vid-rival-nom">Rival</span></button>
+      </div>
+      <div class="vid-nums" id="vid-nums"></div>
+      <p class="hint">Tocá el número del jugador: el video se frena solo y elegís la acción.
+        Al cerrar el panel, el video sigue.</p>
+    </div>
+
+    <div class="card" id="vid-card-jugadas" style="display:none">
+      <h2>Jugadas marcadas <span class="sub" id="vid-cuenta"></span></h2>
+      <ul class="jugadas" id="vid-jugadas"></ul>
+      <div class="fila-btn no-print" style="margin-top:12px">
+        <button class="btn pri" id="vid-cortes">Bajar los cortes</button>
+      </div>
+      <p class="hint">Ese archivo se lo das a <b>CORTAR JUGADAS.bat</b> en la computadora: baja el video
+        y deja cada jugada en su carpeta (Goles, Contragolpes, Penales, Atajadas, Hombre de más y Hombre de menos).</p>
     </div>
   </section>
 
@@ -838,6 +915,18 @@ textarea{resize:vertical;min-height:70px;line-height:1.55}
       <h3>A lo largo de la temporada</h3>
       <p>En <b>Historial</b> están todos los partidos cerrados y el <b>acumulado por jugador</b>: partidos jugados, totales de cada estadística, eficacias y goles por partido. Con <b>Exportar temporada a Excel</b> te llevás todo eso en una planilla aparte.</p>
       <p class="hint">Desde el historial también podés volver a bajar el Excel de cualquier partido viejo con el botón <b>Excel</b> de su fila.</p>
+    </div>
+
+    <div class="card">
+      <h2>Cargar un partido mirando el video</h2>
+      <p>Si el partido está subido a YouTube, lo cargás desde la compu o el celular sin tener que estar al borde de la pileta.</p>
+      <ol>
+        <li>En la solapa <b>Video</b>, pegá el link de YouTube y tocá <b>Cargar</b>.</li>
+        <li>Mirá el partido. Cuando pasa algo, tocá el <b>número del jugador</b>: el video se frena solo y elegís la acción, igual que en vivo. Al cerrar el panel, el video sigue.</li>
+        <li>Cada jugada queda anotada con el <b>minuto del video</b>. Abajo las ves todas en orden, y con el botón <b>Ver</b> el video salta a esa jugada.</li>
+        <li>Al terminar, <b>Bajar los cortes</b> te deja un archivito. Doble clic en <b>CORTAR JUGADAS.bat</b> en la computadora y te arma las carpetas con los videítos: Goles, Contragolpes, Penales, Atajadas, Hombre de más y Hombre de menos.</li>
+      </ol>
+      <p class="hint">Esta parte necesita internet, porque el video lo pone YouTube; todo el resto de la app sigue andando sin conexión. Las jugadas las marcás vos: la app no mira el video por su cuenta, y es justamente eso lo que hace que los números salgan bien.</p>
     </div>
 
     <div class="card">
@@ -1064,7 +1153,7 @@ const COMPARATIVO = [
    el botón para actualizar. Con el archivo abierto desde la computadora no
    corre nada de esto.
    ========================================================================== */
-const VERSION_APP = '2026-11-02-1107';
+const VERSION_APP = '2026-12-02-1838';
 let ultimoControl = 0;
 
 /* ¿Se puede actualizar sin molestar? Sólo si no hay nada cargado todavía */
@@ -1395,6 +1484,8 @@ function registrar(eq, idx, accId){
   if(a.d.g) P().golesPeriodo[eq][P().periodo-1] += a.d.g;
   const ev = {id:uid(), eq:eq, idx:idx, acc:accId, per:P().periodo};
   if(cronAndando()) ev.t = cronSeg();
+  const sv = segundoDeVideo();          /* si se está mirando el video, en qué segundo va */
+  if(sv != null) ev.tv = sv;
   /* Un gol del rival es un gol recibido por el arquero que está en el arco */
   if(a.d.g){
     const otro = eq==='local' ? 'rival' : 'local';
@@ -1574,11 +1665,22 @@ function abrirPanel(eq, idx){
   const j = equipoObj(eq).jugadores[idx];
   if(estaFuera(j)){ avisoFuera(j); return; }
   jugadorAbierto = {eq:eq, idx:idx};
+  /* Si se está mirando el video, se frena acá: así la jugada queda anotada en
+     el segundo en que uno la vio, y no en el que terminó de cargarla. */
+  vidSegundoPanel = null; vidSeguia = false;
+  if(ytPlayer && ytPlayer.getCurrentTime){
+    try{
+      vidSegundoPanel = Math.max(0, Math.round(ytPlayer.getCurrentTime()));
+      if(ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1){ ytPlayer.pauseVideo(); vidSeguia = true; }
+    }catch(e){ vidSegundoPanel = null; }
+  }
   pintarPanel();
   document.getElementById('overlay').classList.add('on');
 }
 function cerrarPanel(){
   jugadorAbierto=null;
+  if(vidSeguia && ytPlayer && ytPlayer.playVideo){ try{ ytPlayer.playVideo(); }catch(e){} }
+  vidSeguia = false; vidSegundoPanel = null;
   document.getElementById('overlay').classList.remove('on');
 }
 function pintarPanel(){
@@ -1633,6 +1735,223 @@ function contarAccion(st,a){
   const orden=['par','pg','pe','cga','supg','supj','ast','rob','blq','pb','exf','exc','roj','exp','g','lt'];
   for(const k of orden){ if(a.d[k]!==undefined) return st[k]; }
   return null;
+}
+
+/* ========================== Video del partido ===========================
+   La app no mira el video por su cuenta: lo mirás vos y vas tocando, igual
+   que al borde de la pileta. Lo que hace de más es anotar en qué segundo del
+   video pasó cada cosa, y con eso después la computadora corta los videítos.
+   El reproductor es el de YouTube, así que esta parte necesita internet; el
+   resto de la app sigue funcionando sin conexión como siempre. */
+const CORTES = [
+  {carpeta:'Goles',           antes:12, despues:6, va:function(a,ev){ return !!a.d.g; }},
+  {carpeta:'Contragolpes',    antes:14, despues:6, va:function(a,ev){ return a.id==='cga'; }},
+  {carpeta:'Penales',         antes:10, despues:8, va:function(a,ev){ return a.id==='peng' || a.id==='pene'; }},
+  {carpeta:'Atajadas',        antes:10, despues:5, va:function(a,ev){ return a.id==='par'; }},
+  /* El hombre de más es cuando la superioridad la jugamos nosotros; cuando la
+     juega el rival, para nosotros es el hombre de menos. */
+  {carpeta:'Hombre de mas',   antes:28, despues:8, va:function(a,ev){ return (a.id==='supj'||a.id==='supg') && ev.eq==='local'; }},
+  {carpeta:'Hombre de menos', antes:28, despues:8, va:function(a,ev){ return (a.id==='supj'||a.id==='supg') && ev.eq==='rival'; }}
+];
+
+/* De cualquier forma de link de YouTube saca el código del video */
+function idDeYoutube(txt){
+  const t = String(txt||'').trim();
+  if(!t) return '';
+  if(/^[\w-]{11}$/.test(t)) return t;
+  const m = t.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+
+let ytPlayer = null, ytCreando = false, ytPedida = null;
+let vidSegundoPanel = null, vidSeguia = false;
+
+function avisoVideo(txt, grave){
+  const el = document.getElementById('vid-aviso');
+  if(!el) return;
+  if(!txt){ el.style.display='none'; return; }
+  el.className = 'aviso' + (grave ? ' grave' : '');
+  el.style.display = 'block';
+  el.textContent = txt;
+}
+
+/* El reproductor de YouTube se baja la primera vez que se usa */
+function cargarApiYT(){
+  if(window.YT && window.YT.Player) return Promise.resolve();
+  if(ytPedida) return ytPedida;
+  ytPedida = new Promise(function(listo, falla){
+    const reloj = setTimeout(function(){ ytPedida = null; falla(new Error('tarda')); }, 12000);
+    window.onYouTubeIframeAPIReady = function(){ clearTimeout(reloj); listo(); };
+    const sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = function(){ clearTimeout(reloj); ytPedida = null; falla(new Error('sin internet')); };
+    document.head.appendChild(sc);
+  });
+  return ytPedida;
+}
+
+function crearPlayer(id){
+  if(ytCreando) return;
+  ytCreando = true;
+  cargarApiYT().then(function(){
+    if(ytPlayer && ytPlayer.loadVideoById){ ytPlayer.loadVideoById(id); ytCreando = false; return; }
+    ytPlayer = new YT.Player('vid-player', {
+      videoId: id,
+      playerVars: {playsinline:1, rel:0, modestbranding:1},
+      events: {
+        onReady: function(){ ytCreando = false; avisoVideo(''); },
+        onError: function(){ ytCreando = false; avisoVideo('Ese video no se deja ver acá adentro. Probá con otro link, o miralo en YouTube y cargá las jugadas a mano.', true); }
+      }
+    });
+  }).catch(function(){
+    ytCreando = false;
+    avisoVideo('No pude abrir el reproductor de YouTube. Para esta parte hace falta internet.', true);
+  });
+}
+
+function ponerVideo(){
+  const inp = document.getElementById('vid-link');
+  const id = idDeYoutube(inp.value);
+  if(!id){ avisoVideo('Ese no parece un link de YouTube. Copialo de la barra del navegador o del botón Compartir.', true); return; }
+  avisoVideo('');
+  P().video = {id:id, url:inp.value.trim()};
+  guardar();
+  crearPlayer(id);
+  pintarVideo();
+}
+function quitarVideo(){
+  P().video = null;
+  if(ytPlayer && ytPlayer.stopVideo){ try{ ytPlayer.stopVideo(); }catch(e){} }
+  guardar(); pintarVideo();
+  toast('Video sacado del partido. Las jugadas marcadas quedan igual.');
+}
+
+/* ¿En qué segundo del video estamos? */
+function segundoDeVideo(){
+  if(vidSegundoPanel != null) return vidSegundoPanel;
+  if(ytPlayer && ytPlayer.getCurrentTime){
+    try{ const t = ytPlayer.getCurrentTime(); if(t > 0) return Math.round(t); }catch(e){}
+  }
+  return null;
+}
+function irAlSegundo(s){
+  if(!ytPlayer || !ytPlayer.seekTo) return;
+  try{ ytPlayer.seekTo(Math.max(0, s), true); ytPlayer.playVideo(); }catch(e){}
+  irA('video');
+}
+
+function jugadasConVideo(){
+  return P().eventos.filter(function(e){ return e.tv != null; });
+}
+
+function pintarVideo(){
+  const v = P().video || null;
+  const inp = document.getElementById('vid-link');
+  if(document.activeElement !== inp) inp.value = v ? v.url : '';
+  document.getElementById('vid-caja').style.display = v ? '' : 'none';
+  document.getElementById('vid-quitar').style.display = v ? '' : 'none';
+  document.getElementById('vid-sub').textContent = v ? 'Cargado' : '';
+  if(v && !ytPlayer) crearPlayer(v.id);
+
+  document.getElementById('vid-local-nom').textContent = nombreEquipo('local');
+  document.getElementById('vid-rival-nom').textContent = nombreEquipo('rival');
+  document.getElementById('vid-local').className = equipoActivo==='local' ? 'on-local' : '';
+  document.getElementById('vid-rival').className = equipoActivo==='rival' ? 'on-rival' : '';
+  pintarNumerosVideo();
+  pintarJugadasVideo();
+}
+
+/* Los números de los que juegan hoy, para tocar sin despegar la vista del video */
+function pintarNumerosVideo(){
+  const cont = document.getElementById('vid-nums');
+  if(!cont) return;
+  cont.innerHTML = '';
+  const js = equipoObj(equipoActivo).jugadores;
+  const idxArco = indiceArquero(equipoActivo);
+  let hay = 0;
+  js.forEach(function(j, i){
+    if(!esConv(j)) return;
+    hay++;
+    const fuera = estaFuera(j);
+    const b = document.createElement('button');
+    b.className = 'vnum' + (equipoActivo==='rival' ? ' rival' : '') +
+                  (i===idxArco ? ' arq' : '') + (fuera ? ' fuera' : '');
+    const corto = (j.nombre || '').trim().split(/\s+/)[0] || '';
+    b.innerHTML = '<b>' + j.n + '</b><span>' + esc(corto) + '</span>';
+    b.title = nombreJug(j);
+    b.onclick = fuera ? function(){ avisoFuera(j); } : function(){ abrirPanel(equipoActivo, i); };
+    cont.appendChild(b);
+  });
+  if(!hay) cont.innerHTML = '<div class="vacio">Nadie está marcado para jugar hoy. Marcalos en la solapa Equipo.</div>';
+}
+
+function pintarJugadasVideo(){
+  const ul = document.getElementById('vid-jugadas');
+  const card = document.getElementById('vid-card-jugadas');
+  if(!ul) return;
+  const evs = jugadasConVideo();
+  card.style.display = evs.length ? '' : 'none';
+  document.getElementById('vid-cuenta').textContent =
+    evs.length + (evs.length===1 ? ' jugada' : ' jugadas');
+  ul.innerHTML = '';
+  evs.slice().reverse().forEach(function(ev){
+    const a = ACC_POR_ID[ev.acc]; if(!a) return;
+    const j = equipoObj(ev.eq).jugadores[ev.idx];
+    const quien = a.equipo ? esc(nombreEquipo(ev.eq)) : (esc(j ? j.nombre : '') || ('#' + (j ? j.n : '?')));
+    const li = document.createElement('li');
+    if(ev.eq === 'rival') li.className = 'rival';
+    li.innerHTML = '<span class="min">' + mmss(ev.tv) + '</span>' +
+                   '<span class="txt"><b>' + esc(a.lbl) + '</b> — ' + quien + '</span>';
+    const ver = document.createElement('button');
+    ver.className = 'ver'; ver.textContent = 'Ver';
+    ver.onclick = function(){ irAlSegundo(Math.max(0, ev.tv - 8)); };
+    const x = document.createElement('button');
+    x.className = 'quitar'; x.textContent = '\u2715';
+    x.onclick = function(){ quitarEvento(ev.id); };
+    li.appendChild(ver); li.appendChild(x);
+    ul.appendChild(li);
+  });
+}
+
+/* Un nombre de archivo que Windows acepte */
+function nombreSano(t){
+  return String(t||'').replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 70);
+}
+function cortesDelPartido(){
+  const cortes = [];
+  const cuenta = {};
+  jugadasConVideo().forEach(function(ev){
+    const a = ACC_POR_ID[ev.acc]; if(!a) return;
+    const j = equipoObj(ev.eq).jugadores[ev.idx];
+    const quien = a.equipo ? nombreEquipo(ev.eq) : nombreJug(j || {n:'?'});
+    CORTES.forEach(function(c){
+      if(!c.va(a, ev)) return;
+      cuenta[c.carpeta] = (cuenta[c.carpeta] || 0) + 1;
+      const nro = ('0' + cuenta[c.carpeta]).slice(-2);
+      cortes.push({
+        carpeta: c.carpeta,
+        nombre: nombreSano(nro + ' - ' + ev.per + 'P ' + mmss(ev.tv) + ' - ' + a.lbl + ' - ' + quien),
+        desde: Math.max(0, ev.tv - c.antes),
+        hasta: ev.tv + c.despues
+      });
+    });
+  });
+  return cortes;
+}
+function bajarCortes(){
+  const v = P().video;
+  if(!v || !v.url){ toast('Primero cargá el link del video'); return; }
+  const cortes = cortesDelPartido();
+  if(!cortes.length){ toast('Todavía no marcaste ninguna jugada mirando el video'); return; }
+  const datos = {
+    app: 'Waterpolo Stats', version: VERSION_APP,
+    video: v.url,
+    partido: nombreEquipo('local') + ' vs ' + nombreEquipo('rival'),
+    fecha: P().fecha || hoyISO(),
+    cortes: cortes
+  };
+  const nombre = 'cortes-' + nombreSano(nombreEquipo('rival')) + '-' + (P().fecha || hoyISO()) + '.json';
+  bajarArchivo(TE.encode(JSON.stringify(datos, null, 1)), nombre, 'application/json');
 }
 
 /* ========================== Render: planilla ============================ */
@@ -3058,6 +3377,7 @@ function tablaTemporada(){
    cada toque, cargar una acción costaba unas veinte veces más trabajo. */
 const PINTORES = {
   vivo:        pintarVivo,
+  video:       pintarVideo,
   planilla:    pintarPlanilla,
   comparativo: function(){ pintarComparativo(); pintarSupInf(); pintarCrono(); },
   historial:   pintarHistorial,
@@ -3779,6 +4099,12 @@ function iniciar(){
       guardar(); pintarHeader(); pintarVivo();
     };
   });
+  document.getElementById('vid-cargar').onclick = ponerVideo;
+  document.getElementById('vid-quitar').onclick = quitarVideo;
+  document.getElementById('vid-cortes').onclick = bajarCortes;
+  document.getElementById('vid-link').onkeydown = e=>{ if(e.key==='Enter') ponerVideo(); };
+  document.getElementById('vid-local').onclick = ()=>{ equipoActivo='local'; pintarTodo(); };
+  document.getElementById('vid-rival').onclick = ()=>{ equipoActivo='rival'; pintarTodo(); };
   document.getElementById('btn-add-jug').onclick=()=>{
     const js=P().local.jugadores;
     const max=js.reduce((a,j)=>Math.max(a,+j.n||0),0);
