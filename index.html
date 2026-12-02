@@ -872,6 +872,8 @@ textarea{resize:vertical;min-height:70px;line-height:1.55}
         <div class="paso"><span class="np">3</span><div><b>Al final, guardás y seguís</b><br><b>Excel</b> baja el partido con el formato de siempre y <b>Resumen para WhatsApp</b> arma el texto para el grupo. <b>Cerrar partido</b> lo archiva y deja la planilla en cero para el próximo.</div></div>
       </div>
       <p class="hint">Eso es todo lo que hace falta saber. El resto de esta guía es para consultar cuando surja la duda.</p>
+      <p class="hint"><b>¿No estuviste en la cancha?</b> Si el partido está en YouTube podés cargarlo igual, mirándolo:
+        pegás el link en la solapa <b>Video</b> y vas tocando. Está explicado más abajo.</p>
       <div class="alerta ok">
         <b>Dejala como app en el celular.</b> Menú del navegador → <b>Agregar a pantalla de inicio</b>
         (en Safari es el ícono de compartir, en Chrome los tres puntos). Queda con ícono propio y se abre de un toque.
@@ -888,7 +890,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.55}
         <li>Abajo de cada ficha hay tres botones. <b>Juega hoy</b>: los que dejás apagados no aparecen en la pantalla de carga, así los botones quedan más grandes y no te equivocás de jugador.</li>
         <li><b>Arquero</b>: marcalo en el que ataja, sea cual sea su número. Vienen marcados el 1 y el 15 porque es lo más común, pero si tu arquero lleva el 13 lo marcás a él y al otro lo apagás. Podés tener dos arqueros marcados.</li>
         <li><b>Capitán</b>: uno solo por equipo. En el Excel sale con una <b>(C)</b> al lado del nombre.</li>
-        <li>Completá el rival, la fecha, el lugar y el árbitro.</li>
+        <li>Completá el rival, la fecha, el lugar y el árbitro. El <b>cuerpo técnico</b> tiene un casillero por rol —entrenador, ayudante y preparador físico—, el tuyo y el del rival; sale así en el Excel.</li>
         <li>Si querés seguir también a los jugadores del rival por nombre, cargalos en <b>Plantel rival</b>. Si no, no hace falta: ya vienen numerados del 1 al 15.</li>
       </ol>
       <h3>Durante el partido</h3>
@@ -1010,6 +1012,12 @@ textarea{resize:vertical;min-height:70px;line-height:1.55}
       <p>En <b>Equipo → Descargar respaldo</b> baja un archivo con todos tus partidos y tu plantel. En el otro dispositivo, <b>Restaurar respaldo</b> y lo elegís. Todo se guarda solo en el dispositivo, así que el respaldo es la forma de mudarlo.</p>
       <h3>Apareció un cartel verde de versión nueva</h3>
       <p>Quiere decir que se publicó una mejora. Tocá <b>Actualizar ahora</b> y listo: tus partidos, tu plantel y el partido que estés cargando quedan intactos, porque están guardados en el dispositivo.</p>
+      <h3>Pegué el link de YouTube y el video no se ve</h3>
+      <p>Para esa parte hace falta <b>internet</b>: el video lo pone YouTube, no la app. Si hay internet y igual no aparece, fijate que el link sea de un video <b>público</b> (los privados o "no listados con restricción" no se dejan ver afuera de YouTube) y que esté completo, copiado de la barra del navegador o del botón <b>Compartir</b>. El resto de la app funciona igual, con o sin video.</p>
+      <h3>Las jugadas me quedaron corridas en el video</h3>
+      <p>Cada jugada se anota en el segundo en que <b>tocaste al jugador</b>, y ahí el video se frena solo. Si tocás tarde, el videíto va a arrancar tarde. No pasa nada: cada corte empieza unos segundos <b>antes</b> de la jugada justamente para eso. Si uno quedó muy corrido, borralo de la lista con la <b>✕</b> y volvé a marcarlo: con <b>Ver</b> saltás a esa parte del video.</p>
+      <h3>Bajé los cortes y no sé qué hacer con el archivo</h3>
+      <p>Ese archivito no se abre solo: es la lista de qué cortar. Se lo das al programa <b>CORTAR JUGADAS.bat</b> en una computadora con Windows (doble clic, o arrastrale el archivo encima) y él baja el video y arma las carpetas. Si no lo tenés, <a href="https://facuarregui77.github.io/waterpolo-stats/como-instalar.html" target="_blank" rel="noopener">bajalo de acá</a>. También podés mandarle ese archivito a alguien que ya lo tenga: pesa unos pocos KB y va por WhatsApp.</p>
       <h3>Apareció un aviso de color arriba de todo</h3>
       <p>Significa que este navegador está limitando el guardado. Podés cargar el partido igual, pero antes de cerrar tocá el botón <b>Guardar respaldo ahora</b> que trae el propio aviso. Si no aparece ningún aviso, está todo bien.</p>
     </div>
@@ -1155,7 +1163,7 @@ const COMPARATIVO = [
    el botón para actualizar. Con el archivo abierto desde la computadora no
    corre nada de esto.
    ========================================================================== */
-const VERSION_APP = '2026-12-02-1857';
+const VERSION_APP = '2026-12-02-1901';
 let ultimoControl = 0;
 
 /* ¿Se puede actualizar sin molestar? Sólo si no hay nada cargado todavía */
